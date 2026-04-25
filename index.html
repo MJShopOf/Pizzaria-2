@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pizza++ | O compilador perfeito de sabores</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { 
+            sans: ['Inter', 'sans-serif'], 
+            display: ['Space Grotesk', 'sans-serif'] 
+          },
+          colors: { 
+            emerald: { 50: '#ecfdf5', 500: '#10b981', 600: '#059669', 700: '#047857' }, 
+            rose: { 50: '#fff1f2', 500: '#f43f5e', 600: '#e11d48', 700: '#be123c' } 
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .scrolled { 
+      background-color: rgba(255, 255, 255, 0.95); 
+      backdrop-filter: blur(10px); 
+      border-bottom: 1px solid #e7e5e4; 
+      padding-top: 1rem; 
+      padding-bottom: 1rem; 
+    }
+    .scrolled .nav-text { color: #1c1917; }
+    .drawer { transform: translateX(100%); transition: transform 0.3s ease-in-out; }
+    .drawer-open { transform: translateX(0); }
+    .overlay { opacity: 0; pointer-events: none; transition: opacity 0.3s ease-in-out; }
+    .overlay-open { opacity: 1; pointer-events: auto; }
+    .animate-fade-in { animation: fadeIn 0.3s ease-in-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-stone-50 font-sans text-stone-900 overflow-x-hidden">
+
+  <!-- Header -->
+  <header id="header" class="fixed top-0 w-full transition-all duration-300 py-6 text-white nav-text z-50">
+    <div class="container mx-auto px-4 md:px-8 flex items-center justify-between">
+      <a href="#inicio" class="flex items-center gap-2 text-2xl font-display font-bold hover:scale-105 transition-transform">
+        <i data-lucide="flame" class="w-8 h-8 text-emerald-500"></i>
+        <span class="nav-text text-inherit">Pizza<span class="text-rose-500">++</span></span>
+      </a>
+      <nav class="hidden md:flex items-center gap-8">
+        <a href="#inicio" class="font-medium hover:text-rose-500 transition nav-text">Início</a>
+        <a href="#sobre" class="font-medium hover:text-rose-500 transition nav-text">Sobre Nós</a>
+        <a href="#cardapio" class="font-medium hover:text-rose-500 transition nav-text">Cardápio</a>
+        <a href="#depoimentos" class="font-medium hover:text-rose-500 transition nav-text">Avaliações</a>
+        <button onclick="toggleCart()" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-2.5 rounded-full font-semibold transition-colors flex items-center gap-2 shadow-lg hover:-translate-y-0.5 transform">
+          Meu Pedido <span id="cart-badge" class="hidden bg-white text-rose-600 px-2 py-0.5 rounded-full text-xs font-bold">0</span>
+        </button>
+      </nav>
+      <!-- Mobile Menu Button -->
+      <button class="md:hidden text-rose-500 relative" onclick="toggleCart()">
+        <i data-lucide="shopping-cart" class="w-8 h-8"></i>
+        <span id="mobile-cart-badge" class="hidden absolute -top-2 -right-2 bg-white text-rose-600 px-2 flex items-center justify-center h-5 min-w-[20px] rounded-full text-[10px] font-extrabold shadow-sm border border-stone-100">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="inicio" class="relative h-[100svh] min-h-[600px] flex items-center pt-20">
+    <div class="absolute inset-0 z-0">
+      <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1600&q=80" alt="Artesanal Hero Pizza" class="w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-r from-stone-950/90 via-stone-950/70 to-transparent"></div>
+    </div>
+    <div class="container mx-auto px-4 md:px-8 z-10 max-w-2xl text-white">
+      <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-emerald-300 font-medium mb-6">
+        <i data-lucide="star" class="w-4 h-4 fill-emerald-300"></i> A melhor avaliação da cidade (4.9/5)
+      </span>
+      <h1 class="text-5xl md:text-7xl font-display font-extrabold mb-6 leading-[1.1] tracking-tight">
+        O compilador perfeito de <span class="text-rose-500">sabores.</span>
+      </h1>
+      <p class="text-lg md:text-xl text-stone-200 mb-10 leading-relaxed max-w-xl font-light">
+        Massa de fermentação natural de 48h, creme de queijo irresistível e tomates selecionados a dedo. Tudo para garantir o melhor código-fonte de sabor.
+      </p>
+      <div class="flex gap-4 flex-wrap">
+        <a href="#cardapio" class="bg-rose-600 hover:bg-rose-700 text-white px-8 py-4 rounded-full font-bold text-lg transition-colors shadow-lg flex-1 text-center md:flex-none flex items-center justify-center gap-2">
+          <i data-lucide="menu" class="w-5 h-5"></i> Ver Cardápio
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu Section -->
+  <section id="cardapio" class="py-24 bg-stone-50">
+    <div class="container mx-auto px-4 md:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <h2 class="text-rose-600 font-bold uppercase tracking-widest mb-3 text-sm">Nosso Menu</h2>
+        <h3 class="text-4xl font-display font-bold mb-6">As Pizzas ++ Favoritas</h3>
+      </div>
+      <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- JS irá renderizar as pizzas aqui -->
+      </div>
+    </div>
+  </section>
+  
+  <!-- About Section -->
+  <section id="sobre" class="py-24 bg-white border-y border-stone-200">
+    <div class="container mx-auto px-4 md:px-8">
+      <div class="flex flex-col lg:flex-row gap-16 items-center">
+        <div class="flex-1 relative w-full">
+          <div class="relative rounded-3xl overflow-hidden aspect-square md:aspect-video lg:aspect-[4/5] shadow-2xl">
+            <img 
+              src="https://images.unsplash.com/photo-1604367980590-7d9fc87ff70e?w=800&q=80" 
+              alt="Massa fermentada artesanal" 
+              class="w-full h-full object-cover transition duration-700 hover:scale-105" 
+            />
+          </div>
+          <div class="absolute -bottom-8 -right-4 md:bottom-12 md:-right-8 bg-white p-6 md:p-8 rounded-3xl border border-stone-100 shadow-2xl hidden sm:block">
+            <div class="flex items-center gap-5">
+              <div class="w-16 h-16 rounded-full bg-rose-50 flex items-center justify-center text-rose-600 shrink-0">
+                <i data-lucide="flame" class="w-8 h-8 flex-shrink-0"></i>
+              </div>
+              <div>
+                <div class="text-3xl md:text-4xl font-display font-bold text-stone-900 mb-1 leading-none">400°C</div>
+                <div class="text-stone-500 text-sm md:text-base font-medium">Forno a Lenha Real</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="flex-1">
+          <h2 class="text-emerald-600 font-bold uppercase tracking-widest mb-3 text-sm">A Nossa Origem</h2>
+          <h3 class="text-4xl md:text-5xl lg:text-6xl font-display font-bold text-stone-900 mb-8 leading-[1.1]">
+            Tradição artesanal conectada ao <span class="text-emerald-700">futuro.</span>
+          </h3>
+          <div class="space-y-6 text-stone-600 text-lg leading-relaxed font-light">
+            <p>A <strong class="text-stone-900 font-bold">Pizza++</strong> nasceu da paixão pela verdadeira pizza napolitana combinada com a incansável busca por performance em cada pedaço.</p>
+            <p>O resultado? Uma pizza extremamente leve, de bordas aeradas "leopard spots" e sabor intenso. Aqui, a tradição é o nosso backend robusto e a sua experiência é o nosso frontend mais polido.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section id="depoimentos" class="py-24 bg-stone-50">
+    <div class="container mx-auto px-4 md:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <h2 class="text-emerald-600 font-bold uppercase tracking-widest mb-3 text-sm">Depoimentos</h2>
+        <h3 class="text-4xl font-display font-bold mb-6">O Que Dizem Nossos Clientes</h3>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Review 1 -->
+        <div class="bg-white p-8 rounded-3xl border border-stone-200 shadow-sm flex flex-col items-center text-center">
+          <div class="flex gap-1 text-emerald-500 mb-4">
+            <i data-lucide="star" class="w-5 h-5 fill-emerald-500"></i>
+            <i data-lucide="star" class="w-5 h-5 fill-emerald-500"></i>
+            <i data-lucide="star" class="w-5 h-5 fill-emerald-500"></i>
+            <i data-lucide="star" class="w-5 h-5 fill-emerald-500"></i>
+            <i data-lucide="star" class="w-5 h-5 fill-emerald-500"></i>
+          </div>
+          <p class="text-stone-600 italic mb-6">"Sem exageros, a pizza mais incrível que comi. A massa é incrivelmente crocante por fora e macia por dentro. A de Pepperoni é sensacional!"</p>
+          <div class="mt-auto">
+            <div class="font-bold text-stone-900">Rafael S.</div>
+            <div class="text-sm text-stone-500">Engenheiro de Software</div>
+          </div>
+        </div>
+        <!-- Review 2 -->
+        <div class="bg-white p-8 rounded-3xl border border-stone-200 shadow-sm flex flex-col items-center text-center">
+          <div class="flex gap-1 text-emerald-500 mb-4">
+            <i data-lucide="star" class="w-5 h-5 fill-emerald-500"></i>
+            <i data-lucide="star" class="w-5 h-5 fill-emerald-500"></i>
+            <i data-lucide="star" class="w-5 h-5 fill-emerald-500"></i>
+            <i data-lucide="star" class="w-5 h-5 fill-emerald-500"></i>
+            <i data-lucide="star" class="w-5 h-5 fill-emerald-500"></i>
+          </div>
+          <p class="text-stone-600 italic mb-6">"Entrega super rápida e a embalagem mantém tudo quentinho. Nota 10 pro atendimento pelo WhatsApp, bem descomplicado."</p>
+          <div class="mt-auto">
+            <div class="font-bold text-stone-900">Carla M.</div>
+            <div class="text-sm text-stone-500">Arquiteta</div>
+          </div>
+        </div>
+        <!-- Review 3 -->
+        <div class="bg-white p-8 rounded-3xl border border-stone-200 shadow-sm flex flex-col items-center text-center">
+          <div class="flex gap-1 text-emerald-500 mb-4">
+            <i data-lucide="star" class="w-5 h-5 fill-emerald-500"></i>
+            <i data-lucide="star" class="w-5 h-5 fill-emerald-500"></i>
+            <i data-lucide="star" class="w-5 h-5 fill-emerald-500"></i>
+            <i data-lucide="star" class="w-5 h-5 fill-emerald-500"></i>
+            <i data-lucide="star" class="w-5 h-5 fill-emerald-500"></i>
+          </div>
+          <p class="text-stone-600 italic mb-6">"Finalmente uma pizza de qualidade de verdade! Ingredientes frescos e o molho de tomate é simplesmente perfeito. Parabéns."</p>
+          <div class="mt-auto">
+            <div class="font-bold text-stone-900">Rodrigo Silva</div>
+            <div class="text-sm text-stone-500">Cliente Recorrente</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-stone-950 text-stone-400 py-16 border-t border-stone-900">
+    <div class="container mx-auto px-4 md:px-8 grid grid-cols-1 md:grid-cols-3 gap-12 text-center md:text-left">
+      <div>
+        <a href="#inicio" class="flex items-center justify-center md:justify-start gap-2 text-2xl font-display font-bold text-white mb-6">
+          <i data-lucide="flame" class="w-8 h-8 text-emerald-500"></i>
+          <span>Pizza<span class="text-rose-500">++</span></span>
+        </a>
+        <p class="text-sm mb-6 max-w-xs mx-auto md:mx-0">
+          Compilando os melhores ingredientes para entregar a você a experiência da verdadeira pizza artesanal.
+        </p>
+      </div>
+      <div>
+        <h4 class="text-white font-bold mb-4 uppercase tracking-wider text-sm">Contatos</h4>
+        <ul class="space-y-3">
+          <li class="flex items-center justify-center md:justify-start gap-2">
+            <i data-lucide="phone" class="w-4 h-4"></i> (11) 98765-4321
+          </li>
+          <li class="flex items-center justify-center md:justify-start gap-2">
+            <i data-lucide="instagram" class="w-4 h-4"></i> @pizzamaismais
+          </li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-bold mb-4 uppercase tracking-wider text-sm">Horário de Funcionamento</h4>
+        <ul class="space-y-3 text-sm">
+          <li>Segunda a Quinta: 18h às 23h</li>
+          <li>Sexta a Domingo: 18h às 23h59</li>
+        </ul>
+      </div>
+    </div>
+    <div class="container mx-auto px-4 md:px-8 mt-12 pt-8 border-t border-stone-800 text-sm text-center">
+      <p>&copy; 2026 Pizza++. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- Cart Drawer Overlay -->
+  <div id="cart-overlay" class="overlay fixed inset-0 bg-stone-950/70 backdrop-blur-md z-[60]" onclick="toggleCart()"></div>
+
+  <!-- Cart Drawer -->
+  <div id="cart-drawer" class="drawer fixed top-0 right-0 h-full w-full max-w-md bg-stone-50 z-[70] shadow-2xl flex flex-col border-l border-stone-200">
+    <div class="p-4 border-b border-stone-200 flex justify-between items-center bg-white shadow-sm z-10">
+      <h2 class="text-xl font-display font-bold flex items-center gap-3">
+        <div class="bg-rose-100 p-2 rounded-lg text-rose-600">
+          <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+        </div>
+        Anotações do Pedido
+      </h2>
+      <button onclick="toggleCart()" class="p-2 hover:bg-stone-100 rounded-full text-stone-500 transition-colors">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-4 space-y-4" id="cart-items">
+      <!-- Items do carrinho renderizados aqui -->
+    </div>
+    
+    <!-- Footer / Checkout Final do Carrinho -->
+    <div id="cart-footer" class="p-4 bg-white border-t border-stone-200 space-y-4 shadow-[0_-10px_20px_rgba(0,0,0,0.05)]">
+      <div class="flex justify-between items-end mb-2">
+        <span class="font-bold text-stone-500 text-lg uppercase tracking-wide">Total</span>
+        <span id="cart-total" class="font-display font-extrabold text-3xl text-emerald-700">R$ 0,00</span>
+      </div>
+      <button onclick="handleCheckout()" class="w-full bg-[#25D366] hover:bg-[#128C7E] text-white px-6 py-4 rounded-xl font-bold transition-transform hover:-translate-y-0.5 flex justify-center items-center gap-2 shadow-lg hover:shadow-xl">
+        <i data-lucide="message-circle" class="w-6 h-6"></i> Concluir com WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Inicialização do Lucide Icons
+    lucide.createIcons();
+
+    // Comportamento do Header no Scroll
+    window.addEventListener('scroll', () => {
+      const header = document.getElementById('header');
+      if (window.scrollY > 50) {
+        header.classList.add('scrolled');
+        header.classList.remove('text-white');
+      } else {
+        header.classList.remove('scrolled');
+        header.classList.add('text-white');
+      }
+    });
+
+    // Base de Dados de Pizzas
+    const pizzas = [
+      { id: 1, name: "Margherita Clássica", desc: "A clássica italiana com molho de tomate artesanal, fior di latte fresco e manjericão.", price: 49.90, img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600&h=400&fit=crop&q=80" },
+      { id: 2, name: "Pepperoni Premium", desc: "Fatias generosas de pepperoni levemente picante sobre nossa clássica base de mussarela.", price: 59.90, img: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=600&h=400&fit=crop&q=80" },
+      { id: 3, name: "Quatro Queijos Supremo", desc: "Uma sinfonia de mussarela, provolone, gorgonzola e um toque aveludado de parmesão em lascas.", price: 64.90, img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&h=400&fit=crop&q=80" },
+      { id: 4, name: "Calabresa Rústica", desc: "Calabresa fatiada, rodelas finas de cebola roxa e um fio de azeite trufado para exaltar.", price: 54.90, img: "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=600&h=400&fit=crop&q=80" },
+      { id: 5, name: "Frango com Catupiry", desc: "Frango desfiado suculento temperado com ervas finas e o autêntico requeijão Catupiry.", price: 58.90, img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&h=400&fit=crop&q=80" },
+      { id: 6, name: "Moda da Casa", desc: "Nossa receita secreta que mistura presunto defumado, ovos, champignon e pimentão.", price: 62.90, img: "https://images.unsplash.com/photo-1590947132387-155cc02f3212?w=600&h=400&fit=crop&q=80" }
+    ];
+
+    let cart = [];
+    let checkoutData = { name: '', phone: '', address: '', paymentMethod: '', changeFor: '' };
+
+    function formatPrice(value) {
+      return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById('menu-grid');
+      grid.innerHTML = pizzas.map(pizza => `
+        <div class="bg-white rounded-3xl overflow-hidden border border-stone-200 shadow-sm flex flex-col group hover:shadow-xl transition-all duration-300">
+          <div class="h-64 overflow-hidden relative">
+            <div class="absolute top-4 right-4 bg-white/95 backdrop-blur-sm text-emerald-700 px-4 py-1.5 rounded-full font-bold text-sm z-10 shadow-sm shrink-0 border border-emerald-100">${formatPrice(pizza.price)}</div>
+            <img src="${pizza.img}" alt="${pizza.name}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          </div>
+          <div class="p-8 flex-1 flex flex-col">
+            <h4 class="text-2xl font-bold mb-3 font-display">${pizza.name}</h4>
+            <p class="text-stone-500 mb-6 flex-1 font-light leading-relaxed">${pizza.desc}</p>
+            <button onclick="addToCart(${pizza.id})" class="w-full flex items-center justify-center gap-2 bg-stone-100 text-stone-800 font-bold py-4 rounded-xl hover:bg-rose-600 hover:text-white transition-all transform active:scale-[0.98]">
+              <i data-lucide="plus" class="w-5 h-5"></i> Adicionar
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function addToCart(pizzaId) {
+      const pizza = pizzas.find(p => p.id === pizzaId);
+      const existing = cart.find(item => item.pizza.id === pizzaId);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ pizza, quantity: 1, observation: '' });
+      }
+      toggleCart(true);
+      renderCart();
+    }
+
+    function updateCart(id, delta) {
+      const item = cart.find(i => i.pizza.id === id);
+      if(item) {
+        item.quantity += delta;
+        if(item.quantity <= 0) cart = cart.filter(i => i.pizza.id !== id);
+      }
+      renderCart();
+    }
+
+    function removeCart(id) {
+      cart = cart.filter(i => i.pizza.id !== id);
+      renderCart();
+    }
+
+    function setPaymentMethod(method) {
+      checkoutData.paymentMethod = method;
+      if(method !== 'DINHEIRO') checkoutData.changeFor = '';
+      renderCart();
+    }
+
+    function renderCart() {
+      const cartItems = document.getElementById('cart-items');
+      const cartBadge = document.getElementById('cart-badge');
+      const mobileCartBadge = document.getElementById('mobile-cart-badge');
+      const cartTotal = document.getElementById('cart-total');
+      const cartFooter = document.getElementById('cart-footer');
+
+      const totalItems = cart.reduce((acc, i) => acc + i.quantity, 0);
+      const totalCost = cart.reduce((acc, i) => acc + (i.pizza.price * i.quantity), 0);
+      
+      const updateBadge = (el) => {
+        el.innerText = totalItems;
+        if (totalItems > 0) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      }
+
+      updateBadge(cartBadge);
+      updateBadge(mobileCartBadge);
+      
+      cartTotal.innerText = formatPrice(totalCost);
+      cartFooter.style.display = cart.length > 0 ? 'block' : 'none';
+
+      if (cart.length === 0) {
+        cartItems.innerHTML = '<div class="flex flex-col items-center justify-center h-full text-stone-400 py-20"><i data-lucide="pizza" class="w-16 h-16 mb-4 opacity-30 text-rose-500"></i><p class="text-lg font-medium text-stone-500">Seu pedido está vazio.</p><p class="text-sm mt-2 text-stone-400">Adicione algumas pizzas para começar!</p></div>';
+        lucide.createIcons();
+        return;
+      }
+
+      let html = cart.map((item, index) => `
+        <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm flex flex-col gap-3 animate-fade-in" style="animation-delay: ${index * 0.05}s">
+          <div class="flex gap-4 items-center">
+            <img src="${item.pizza.img}" class="w-16 h-16 object-cover rounded-xl" />
+            <div class="flex-1">
+              <h4 class="font-bold text-sm leading-tight mb-1 text-stone-800">${item.pizza.name}</h4>
+              <div class="text-emerald-700 font-bold text-sm">${formatPrice(item.pizza.price)}</div>
+              <div class="flex items-center gap-2 mt-2">
+                 <div class="flex items-center gap-2 bg-stone-100 border border-stone-200 rounded-lg p-0.5">
+                   <button onclick="updateCart(${item.pizza.id}, -1)" class="w-7 h-7 flex items-center justify-center text-stone-600 hover:bg-white hover:shadow-sm rounded-md transition-all">-</button>
+                   <span class="text-sm font-bold w-4 text-center">${item.quantity}</span>
+                   <button onclick="updateCart(${item.pizza.id}, 1)" class="w-7 h-7 flex items-center justify-center text-stone-600 hover:bg-white hover:shadow-sm rounded-md transition-all">+</button>
+                 </div>
+                 <button onclick="removeCart(${item.pizza.id})" class="text-rose-500 hover:bg-rose-50 ml-auto p-2 rounded-lg transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          </div>
+          <input type="text" placeholder="Alguma observação? (ex: sem cebola)" 
+            onchange="cart.find(i=>i.pizza.id==${item.pizza.id}).observation = this.value" 
+            value="${item.observation}"
+            class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-sm outline-none mt-1 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-all" />
+        </div>
+      `).join('');
+
+      html += `
+        <div class="py-4 mt-6 border-t border-stone-200 border-dashed space-y-4 animate-fade-in">
+          <h4 class="font-bold text-stone-800 text-sm flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-rose-500"></i> Dados da Entrega</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="text" placeholder="Seu Nome Completo" value="${checkoutData.name}" oninput="checkoutData.name=this.value" class="w-full border border-stone-200 rounded-xl px-4 py-3 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-all bg-white" />
+            <input type="tel" placeholder="WhatsApp (DDD)" value="${checkoutData.phone}" oninput="checkoutData.phone=this.value" class="w-full border border-stone-200 rounded-xl px-4 py-3 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-all bg-white" />
+          </div>
+          <textarea placeholder="Endereço de Entrega (Rua, Número, Bairro, Complemento)" oninput="checkoutData.address=this.value" class="w-full border border-stone-200 rounded-xl px-4 py-3 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none resize-none transition-all bg-white" rows="2">${checkoutData.address}</textarea>
+          
+          <h4 class="font-bold text-stone-800 text-sm flex items-center gap-2 mt-6"><i data-lucide="wallet" class="w-4 h-4 text-emerald-600"></i> Forma de Pagamento</h4>
+          <div class="grid grid-cols-3 gap-2">
+            ${['PIX', 'CARTÃO', 'DINHEIRO'].map(method => `
+              <button onclick="setPaymentMethod('${method}')" class="py-3 px-2 rounded-xl border flex justify-center items-center gap-2 transition-all ${checkoutData.paymentMethod === method ? 'border-emerald-600 bg-emerald-600 text-white shadow-md font-bold' : 'border-stone-200 text-stone-600 bg-white hover:bg-stone-50 font-medium'}">
+                <span class="text-xs tracking-wider">${method}</span>
+              </button>
+            `).join('')}
+          </div>
+          
+          ${checkoutData.paymentMethod === 'DINHEIRO' ? `
+            <div class="pt-2 animate-fade-in text-sm">
+              <input type="text" placeholder="Troco para quanto?" value="${checkoutData.changeFor}" oninput="checkoutData.changeFor=this.value" class="w-full border border-emerald-300 rounded-xl px-4 py-3 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none transition-all" />
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      cartItems.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    function toggleCart(forceOpen = false) {
+      const drawer = document.getElementById('cart-drawer');
+      const overlay = document.getElementById('cart-overlay');
+      if (forceOpen === true) {
+        drawer.classList.add('drawer-open');
+        overlay.classList.add('overlay-open');
+      } else {
+        drawer.classList.toggle('drawer-open');
+        overlay.classList.toggle('overlay-open');
+      }
+    }
+
+    function handleCheckout() {
+      if(!checkoutData.name.trim()) return alert("Por favor, preencha seu nome!");
+      if(!checkoutData.phone.trim()) return alert("Por favor, preencha seu WhatsApp!");
+      if(!checkoutData.address.trim()) return alert("Por favor, preencha o endereço de entrega!");
+      if(!checkoutData.paymentMethod) return alert("Por favor, selecione a forma de pagamento!");
+      if(checkoutData.paymentMethod === 'DINHEIRO' && !checkoutData.changeFor.trim()) return alert("Por favor, informe para quanto precisa de troco (ou digite 'Não').");
+
+      let message = "Olá, *Pizza++*! Gostaria de fazer o seguinte pedido:\n\n";
+      cart.forEach(item => {
+        message += `*${item.quantity}x ${item.pizza.name}*\n`;
+        if (item.observation.trim() !== '') message += `   _Obs: ${item.observation}_\n`;
+      });
+      
+      const total = cart.reduce((acc, i) => acc + (i.pizza.price * i.quantity), 0);
+      message += `\n*Total do Pedido:* ${formatPrice(total)}\n`;
+      message += `------------------------\n`;
+      message += `*Cliente:* ${checkoutData.name}\n`;
+      message += `*WhatsApp:* ${checkoutData.phone}\n`;
+      message += `*Endereço:* ${checkoutData.address}\n`;
+      message += `*Pagamento:* ${checkoutData.paymentMethod === 'DINHEIRO' ? 'Dinheiro (Troco para ' + checkoutData.changeFor + ')' : checkoutData.paymentMethod}\n\n`;
+      message += "Agradeço!";
+
+      const phone = "5511987654321"; // Coloque seu número aqui
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
+    }
+
+    // Inicialização da Tela
+    renderMenu();
+    renderCart();
+
+  </script>
+</body>
+</html>
